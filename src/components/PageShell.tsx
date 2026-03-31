@@ -1,11 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Navigation from "./Navigation";
 import Footer from "./Footer";
-
-const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
-const CustomCursor = dynamic(() => import("./CustomCursor"), { ssr: false });
+import SmoothScroll from "./SmoothScroll";
+import CustomCursor from "./CustomCursor";
 
 export default function PageShell({ children }: { children: React.ReactNode }) {
   return (

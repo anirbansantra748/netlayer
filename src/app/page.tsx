@@ -1,35 +1,19 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import Navigation from "@/components/Navigation";
-import Hero from "@/components/Hero";
-import TrustMarquee from "@/components/TrustMarquee";
-import About from "@/components/About";
-import Solutions from "@/components/Solutions";
-import Platform from "@/components/Platform";
-import Advantage from "@/components/Advantage";
-import CTA from "@/components/CTA";
-import Footer from "@/components/Footer";
+import React, { Suspense } from "react";
+import SmoothScroll from "@/components/SmoothScroll";
+import CustomCursor from "@/components/CustomCursor";
 
-const SmoothScroll = dynamic(() => import("@/components/SmoothScroll"), { ssr: false });
-const CustomCursor = dynamic(() => import("@/components/CustomCursor"), { ssr: false });
+const HomeWebGL = React.lazy(() => import("@/components/HomeWebGL"));
 
 export default function Home() {
   return (
     <>
       <SmoothScroll />
       <CustomCursor />
-      <Navigation />
-      <main>
-        <Hero />
-        <TrustMarquee />
-        <About />
-        <Solutions />
-        <Platform />
-        <Advantage />
-        <CTA />
-      </main>
-      <Footer />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-white">Loading graphics...</div>}>
+        <HomeWebGL />
+      </Suspense>
     </>
   );
 }

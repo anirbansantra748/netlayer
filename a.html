@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kontenta | Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-dark: #12081e;
+            --brand-purple: #4a1d6e;
+            --brand-pink: #d946ef;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Dual WebGL Canvases for perfect Z-index layering */
+        #webgl-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0; /* Behind the text */
+            pointer-events: none;
+        }
+
+        #webgl-fg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 20; /* In front of the text */
+            pointer-events: none;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-size: 80px 80px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* Typography & Utilities */
+        .title-massive {
+            font-size: clamp(6rem, 24vw, 24rem);
+            line-height: 0.8;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            text-align: center;
+            color: white;
+            z-index: 10;
+            position: relative;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: black;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .accessibility-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 50;
+        }
+
+        /* Hand-drawn annotations */
+        .hand-drawn-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 140%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .hand-drawn-squiggle {
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            pointer-events: none;
+        }
+
+        /* Cards Section */
+        .cards-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 4rem 1rem;
+        }
+
+        .card {
+            background-color: var(--brand-purple);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            margin-bottom: -150px;
+            transition: transform 0.3s ease;
+        }
+        .card:nth-child(1) { background-color: #581c87; transform: rotate(-2deg) scale(0.95); z-index: 1;}
+        .card:nth-child(2) { background-color: #d946ef; transform: rotate(2deg) scale(0.98); z-index: 2;}
+        .card:nth-child(3) { background-color: #a855f7; transform: rotate(-1deg) scale(1); z-index: 3;}
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #4a1d6e; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- Backgrounds & Canvases -->
+    <div class="grid-overlay"></div>
+    <div id="webgl-bg"></div> <!-- Renders the Globe -->
+    <div id="webgl-fg"></div> <!-- Renders the Fabric Lines -->
+
+    <!-- Navigation -->
+    <nav class="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 glass-nav rounded-full px-8 py-3 w-[max-content]">
+        <ul class="flex items-center space-x-6 text-sm font-semibold">
+            <li><a href="#" class="hover:opacity-70 transition">Home</a></li>
+            <li><a href="#" class="hover:opacity-70 transition">How it works</a></li>
+            <li><a href="#" class="hover:opacity-70 transition">Who we Empower</a></li>
+            <li><a href="#" class="hover:opacity-70 transition">Get Started</a></li>
+            <li><a href="#" class="hover:opacity-70 transition">Our DNA</a></li>
+            <li><a href="#" class="hover:opacity-70 transition">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Accessibility Button -->
+    <button class="accessibility-btn glass-nav rounded-full px-4 py-2 flex items-center space-x-2 text-sm font-semibold">
+        <span class="bg-gray-300 px-2 py-1 rounded text-xs text-gray-700">OFF</span>
+        <span>Accessibility</span>
+    </button>
+
+    <!-- Main Content Flow -->
+    <main class="content-layer">
+        
+        <!-- Hero Section -->
+        <section class="hero-section w-full" style="min-height: 100vh;">
+            <h1 class="title-massive mt-20">
+                kontenta
+            </h1>
+            
+            <div id="hero-subtitle" class="text-center mt-[-3rem] md:mt-[-5rem] relative z-20">
+                <p class="text-xl md:text-3xl font-light max-w-3xl mx-auto leading-relaxed mb-10 text-white/90">
+                    We empower humans to create stories at the Pulse<br>
+                    of <span class="relative inline-block text-white font-medium">
+                        Culture
+                        <!-- Pink Circle Annotation -->
+                        <svg class="hand-drawn-circle" viewBox="0 0 100 50" preserveAspectRatio="none">
+                            <path d="M 50 5 C 80 5 95 20 95 25 C 95 35 70 45 50 45 C 20 45 5 35 5 25 C 5 15 30 5 50 5 Z" fill="none" stroke="#d946ef" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 40 5 C 60 4 80 8 90 20" fill="none" stroke="#d946ef" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </span> 
+                    and the <span class="relative inline-block text-white font-medium">
+                        Speed
+                        <!-- Orange Squiggle Annotation -->
+                        <svg class="hand-drawn-squiggle" viewBox="0 0 100 20" preserveAspectRatio="none">
+                            <path d="M 0 10 Q 10 0 20 10 T 40 10 T 60 10 T 80 10 T 100 10" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </span> of AI.
+                </p>
+                
+                <button class="bg-white text-black font-semibold rounded-full px-8 py-4 hover:scale-105 transition duration-300">
+                    Join the waitlist
+                </button>
+            </div>
+            
+            <div id="globe-glow" class="absolute bottom-[-10%] left-1/2 transform -translate-x-1/2 w-[80vw] h-[40vh] bg-[#d946ef] rounded-[50%] blur-[100px] opacity-0 pointer-events-none z-[-1]"></div>
+            <h1 id="globe-text" class="absolute bottom-[5%] left-1/2 transform -translate-x-1/2 title-massive opacity-0 text-white z-10 pointer-events-none">kontenta</h1>
+            
+            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-sm text-gray-400">
+                The cultural intelligence platform that defines the next decade of storytelling.
+            </div>
+        </section>
+
+        <!-- Spacer -->
+        <div class="h-32"></div>
+
+        <!-- Section 2: Smart Ideas -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-transparent to-[#1a0b2e]" id="smart-ideas">
+            <div class="h-screen w-full flex flex-col justify-center" id="smart-ideas-container">
+                <h2 class="text-5xl md:text-8xl font-bold text-center mb-10 tracking-tighter text-white/90 shrinks-0">
+                    SMART IDEAS
+                </h2>
+                
+                <!-- Cards Container needs to be wider than the screen -->
+                <div class="cards-wrapper flex flex-row items-center gap-10 px-[10vw] w-[300vw]">
+                    <!-- Card 1 -->
+                    <div class="card flex-none w-[80vw] md:w-[600px] h-[500px] rounded-[2rem] p-10 relative overflow-hidden border border-white/10" style="background: linear-gradient(145deg, #a855f7, #581c87);">
+                        <p class="text-2xl mb-8 leading-relaxed font-semibold text-white">
+                            Cultural Intelligence Agents that decode cultural DNA.
+                        </p>
+                        <div class="space-y-6">
+                            <div class="border-t border-white/20 pt-4 flex gap-4 items-start">
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <p class="text-sm opacity-90">Generate content ideas based on human signals.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="card flex-none w-[80vw] md:w-[600px] h-[500px] rounded-[2rem] p-10 relative overflow-hidden border border-white/10" style="background: linear-gradient(145deg, #ec4899, #be185d);">
+                        <p class="text-2xl mb-8 leading-relaxed font-semibold text-white">
+                            Real-time resonance analysis across all major platforms.
+                        </p>
+                        <div class="space-y-6">
+                            <div class="border-t border-white/20 pt-4 flex gap-4 items-start">
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                <p class="text-sm opacity-90">Analyze what's resonating in real-time across your category.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="card flex-none w-[80vw] md:w-[600px] h-[500px] rounded-[2rem] p-10 relative overflow-hidden border border-white/10" style="background: linear-gradient(145deg, #d946ef, #701a75);">
+                        <p class="text-2xl mb-8 leading-relaxed font-semibold text-white">
+                            Built for strategists and creatives.
+                        </p>
+                        <div class="space-y-6">
+                            <div class="border-t border-white/20 pt-4 flex gap-4 items-start">
+                                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                <p class="text-sm opacity-90">Planners who want to start strong with data-driven insights.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Spacer -->
+        <div class="h-32"></div>
+
+        <!-- Section 3: Tunnel Section -->
+        <section id="tunnel-section" class="relative h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-[#1a0b2e] to-black">
+            <!-- Center Star -->
+            <div id="center-star" class="absolute w-2 h-2 bg-white rounded-full shadow-[0_0_30px_15px_rgba(255,255,255,1)] z-0"></div>
+            
+            <!-- Tunnel Text -->
+            <h2 id="tunnel-text" class="text-4xl md:text-7xl font-bold text-center text-white z-10 max-w-4xl leading-tight opacity-0 scale-50">
+                Create Content and<br>
+                <span class="text-[#d946ef]">Feel Local Everywhere</span>
+            </h2>
+
+            <!-- App Icons -->
+            <div class="tunnel-icons absolute inset-0 pointer-events-none flex items-center justify-center z-20"></div>
+        </section>
+
+        <!-- Section 4: Small Globe Stats -->
+        <section id="stats-section" class="relative h-screen w-full flex items-center justify-center bg-transparent">
+            <!-- This section triggers the globe to shrink and center -->
+            <div class="z-30 flex flex-col md:flex-row gap-20 md:gap-40 w-full max-w-5xl items-center justify-between px-10 text-white font-bold opacity-0" id="stats-text">
+                <div class="text-center">
+                    <div class="text-7xl text-[#d946ef] mb-2 tracking-tighter">10+</div>
+                    <div class="text-lg font-normal text-gray-300">Data Sources</div>
+                </div>
+                <!-- Middle gap for the small globe to sit -->
+                <div class="w-64 h-64"></div>
+                <div class="text-center">
+                    <div class="text-7xl text-[#f97316] mb-2 tracking-tighter">50M</div>
+                    <div class="text-lg font-normal text-gray-300">Signals Analyzed</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="h-32"></div>
+
+        <!-- Section 5: Form Section -->
+        <section id="waitlist-form" class="relative py-32 w-full flex items-center justify-center bg-black">
+            <div class="max-w-2xl w-full px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">Join the waitlist</h2>
+                    <p class="text-gray-400">Be the first to know when we launch.</p>
+                </div>
+                
+                <form class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex flex-col">
+                            <label class="text-xs text-gray-400 mb-2 uppercase tracking-wider font-semibold">First Name</label>
+                            <input type="text" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#d946ef] transition-colors" placeholder="John">
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="text-xs text-gray-400 mb-2 uppercase tracking-wider font-semibold">Last Name</label>
+                            <input type="text" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#d946ef] transition-colors" placeholder="Doe">
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-2 uppercase tracking-wider font-semibold">Work Email</label>
+                        <input type="email" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#d946ef] transition-colors" placeholder="john@company.com">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-2 uppercase tracking-wider font-semibold">Company</label>
+                        <input type="text" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#d946ef] transition-colors" placeholder="Company Name">
+                    </div>
+                    
+                    <button type="button" class="w-full bg-white text-black font-bold text-lg rounded-xl px-8 py-4 mt-8 hover:bg-gray-200 transition-colors">
+                        Submit
+                    </button>
+                    <p class="text-center text-xs text-gray-500 mt-4">By submitting you agree to our terms of service.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="w-full border-t border-white/10 bg-black pt-10 pb-6">
+            <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-2xl font-bold tracking-tighter">kontenta</div>
+                <nav>
+                    <ul class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">How it works</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Who we Empower</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Get Started</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Our DNA</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">About</a></li>
+                    </ul>
+                </nav>
+                <div class="text-xs text-gray-600">
+                    &copy; 2026 Kontenta. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </main>
+    <script>
+        // --- Setup Dual Renderers ---
+        // We use two renderers with the exact same camera to perfectly sandwich the DOM text
+        const containerBg = document.getElementById('webgl-bg');
+        const containerFg = document.getElementById('webgl-fg');
+
+        const sceneBg = new THREE.Scene(); // Holds the globe
+        const sceneFg = new THREE.Scene(); // Holds the overlapping lines
+        sceneBg.fog = new THREE.FogExp2(0x12081e, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 24; 
+        camera.position.y = -2;
+
+        const rendererBg = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        rendererBg.setSize(window.innerWidth, window.innerHeight);
+        rendererBg.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        containerBg.appendChild(rendererBg.domElement);
+
+        const rendererFg = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        rendererFg.setSize(window.innerWidth, window.innerHeight);
+        rendererFg.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        containerFg.appendChild(rendererFg.domElement);
+
+        // --- 1. Background Scene: The Continent Globe ---
+        const globeGroup = new THREE.Group();
+        sceneBg.add(globeGroup);
+
+        // Semi-transparent dark core allows back-side dots to show through dimly (like the original)
+        const coreGeometry = new THREE.SphereGeometry(9.8, 32, 32);
+        const coreMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x12081e,
+            transparent: true,
+            opacity: 0.9
+        });
+        const coreSphere = new THREE.Mesh(coreGeometry, coreMaterial);
+        globeGroup.add(coreSphere);
+
+        let globeDots;
+
+        function buildContinentGlobe(imageCanvas) {
+            if(globeDots) globeGroup.remove(globeDots);
+
+            // High density grid for blocky continent dots
+            const latLines = 100; 
+            const lonLines = 200;
+            const radius = 10;
+            const positions = [];
+            const colors = [];
+            const colorBase = new THREE.Color(0xffffff);
+            
+            const ctx = imageCanvas.getContext('2d');
+            const imgWidth = imageCanvas.width;
+            const imgHeight = imageCanvas.height;
+            const imgData = ctx.getImageData(0, 0, imgWidth, imgHeight).data;
+
+            for (let lat = 0; lat <= latLines; lat++) {
+                const v = lat / latLines; 
+                const phi = v * Math.PI; 
+
+                for (let lon = 0; lon <= lonLines; lon++) {
+                    const u = lon / lonLines; 
+                    const theta = u * Math.PI * 2; 
+
+                    const x = Math.floor(u * (imgWidth - 1));
+                    const y = Math.floor(v * (imgHeight - 1));
+                    const index = (y * imgWidth + x) * 4;
+                    
+                    // Specular map: water is white, land is black. So if value < 128, it's land.
+                    if (imgData[index] < 128) {
+                        // Offset theta to align continents perfectly (Americas in front)
+                        const adjustedTheta = theta - Math.PI / 1.5;
+                        
+                        const px = -radius * Math.sin(phi) * Math.cos(adjustedTheta);
+                        const py = radius * Math.cos(phi);
+                        const pz = radius * Math.sin(phi) * Math.sin(adjustedTheta);
+
+                        positions.push(px, py, pz);
+
+                        // Randomize slightly for tech-feel
+                        const shade = 0.5 + Math.random() * 0.5;
+                        colors.push(colorBase.r * shade, colorBase.g * shade, colorBase.b * shade);
+                    }
+                }
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            // Square texture for the blocky look
+            const canvas = document.createElement('canvas');
+            canvas.width = 16; canvas.height = 16;
+            const dotCtx = canvas.getContext('2d');
+            dotCtx.fillStyle = '#ffffff';
+            dotCtx.fillRect(0, 0, 16, 16);
+            const texture = new THREE.CanvasTexture(canvas);
+
+            const material = new THREE.PointsMaterial({
+                size: 0.16,
+                vertexColors: true,
+                map: texture,
+                transparent: true,
+                opacity: 0.8,
+                alphaTest: 0.1
+            });
+
+            globeDots = new THREE.Points(geometry, material);
+            globeGroup.add(globeDots);
+        }
+
+        // Load Earth mask
+        const img = new Image();
+        img.crossOrigin = "Anonymous";
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            buildContinentGlobe(canvas);
+        };
+        // Highly reliable CDN for standard Three.js earth specular map
+        img.src = "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_specular_2048.jpg";
+
+        // Initial Tilt
+        globeGroup.rotation.z = 0.2;
+        globeGroup.rotation.x = 0.3;
+
+        // --- 2. Foreground Scene: The "In and Out" Fabric Lines ---
+        const linesGroup = new THREE.Group();
+        sceneFg.add(linesGroup); // Added to the foreground scene!
+        
+        // Sync initial rotation with globe so they stick to the same points
+        linesGroup.rotation.z = 0.2;
+        linesGroup.rotation.x = 0.3;
+        
+        const lineCount = 12;
+        const lineColors = ['#d946ef', '#f97316', '#ffffff', '#ec4899'];
+
+        // Create base pulse texture for the "Point A to Point B" data flow effect
+        const pulseCanvas = document.createElement('canvas');
+        pulseCanvas.width = 512;
+        pulseCanvas.height = 4;
+        const pulseCtx = pulseCanvas.getContext('2d');
+        const pulseGrad = pulseCtx.createLinearGradient(0, 0, 512, 0);
+        pulseGrad.addColorStop(0, "rgba(255,255,255,0.05)"); // Faint tail
+        pulseGrad.addColorStop(0.5, "rgba(255,255,255,0.05)"); // Faint tail
+        pulseGrad.addColorStop(0.95, "rgba(255,255,255,1)");   // Bright pulse head
+        pulseGrad.addColorStop(1, "rgba(255,255,255,0.05)");
+        pulseCtx.fillStyle = pulseGrad;
+        pulseCtx.fillRect(0, 0, 512, 4);
+        
+        const basePulseTexture = new THREE.CanvasTexture(pulseCanvas);
+        basePulseTexture.wrapS = THREE.RepeatWrapping;
+        basePulseTexture.wrapT = THREE.RepeatWrapping;
+
+        const animatedLines = [];
+
+        for(let i = 0; i < lineCount; i++) {
+            const r = 10;
+            
+            // To make lines weave "in and out", we put start/end points inside the sphere
+            // and the control point far outside.
+            const startRadius = r - (Math.random() * 3); // Deep inside
+            const endRadius = r - (Math.random() * 3);   // Deep inside
+            
+            const lat1 = (Math.random() - 0.5) * Math.PI;
+            const lon1 = Math.random() * Math.PI * 2;
+            const lat2 = (Math.random() - 0.5) * Math.PI;
+            const lon2 = Math.random() * Math.PI * 2;
+            
+            const startPoint = new THREE.Vector3().setFromSphericalCoords(startRadius, lat1 + Math.PI/2, lon1);
+            const endPoint = new THREE.Vector3().setFromSphericalCoords(endRadius, lat2 + Math.PI/2, lon2);
+            
+            // Control point way outside to make the arch
+            const dist = startPoint.distanceTo(endPoint);
+            const midPoint = startPoint.clone().add(endPoint).multiplyScalar(0.5).normalize();
+            midPoint.multiplyScalar(r + 2 + dist * 0.5 + Math.random() * 4);
+            
+            const curve = new THREE.QuadraticBezierCurve3(startPoint, midPoint, endPoint);
+            const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.04, 8, false);
+            
+            // Clone texture for individual animation so they don't pulse at the same time
+            const tex = basePulseTexture.clone();
+            tex.needsUpdate = true;
+            tex.offset.x = Math.random(); // Random start position
+            
+            // Solid, glowing color
+            const colorStr = lineColors[Math.floor(Math.random() * lineColors.length)];
+            const tubeMat = new THREE.MeshBasicMaterial({ 
+                color: new THREE.Color(colorStr),
+                map: tex,
+                transparent: true, 
+                opacity: 0.9,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            
+            const tube = new THREE.Mesh(tubeGeo, tubeMat);
+            linesGroup.add(tube);
+            
+            // Store for the animation loop
+            animatedLines.push({
+                texture: tex,
+                speed: 0.003 + Math.random() * 0.005 // Random pulse speed
+            });
+        }
+
+        // --- 3. Animation Loop ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            // Globe and paths move together extremely slowly
+            globeGroup.rotation.y = elapsedTime * 0.002;
+            linesGroup.rotation.y = elapsedTime * 0.002;
+            
+            // Pulse animates from Point A to Point B along the curve
+            animatedLines.forEach(line => {
+                line.texture.offset.x -= line.speed;
+            });
+
+            // Render both layers
+            rendererBg.render(sceneBg, camera);
+            rendererFg.render(sceneFg, camera);
+        }
+        
+        animate();
+
+        // --- 4. Responsive & Interactive ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            rendererBg.setSize(window.innerWidth, window.innerHeight);
+            rendererFg.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Center globe initially
+        camera.position.y = 0;
+        
+        // Hero Scroll Animation: Bring globe down to form a half-hemisphere at the bottom
+        let tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".hero-section",
+                start: "top top",
+                end: "bottom top", 
+                scrub: 1,
+                pin: true, // Pin the hero section while animating
+            }
+        });
+
+        // We want globe to scale up and move down
+        tl.to(globeGroup.position, { y: -16, ease: "power1.inOut" }, 0)
+          .to(linesGroup.position, { y: -16, ease: "power1.inOut" }, 0)
+          .to(globeGroup.scale, { x: 1.8, y: 1.8, z: 1.8, ease: "power1.inOut" }, 0)
+          .to(linesGroup.scale, { x: 1.8, y: 1.8, z: 1.8, ease: "power1.inOut" }, 0)
+          // Hide original hero text
+          .to(".title-massive, #hero-subtitle", { opacity: 0, scale: 0.8, ease: "power1.inOut" }, 0)
+          // Show bottom "contenta" text and glow
+          .to("#globe-glow, #globe-text", { autoAlpha: 1, y: -50, ease: "power1.inOut" }, 0);
+
+        // Smart Ideas Horizontal Scroll Animation
+        let smartIdeasTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#smart-ideas",
+                start: "top top",
+                end: "+=2000", // Scroll for 2000px length to scrub the cards
+                scrub: 1,
+                pin: true
+            }
+        });
+        
+        // Ensure accurate calculation after layout occurs
+        window.addEventListener("load", () => {
+            const wrapper = document.querySelector(".cards-wrapper");
+            smartIdeasTl.to(wrapper, {
+                x: () => -(wrapper.scrollWidth - window.innerWidth + 100),
+                ease: "none"
+            });
+            ScrollTrigger.refresh();
+        });
+
+        // Tunnel Animation Logic
+        const tunnelIconsContainer = document.querySelector('.tunnel-icons');
+        const iconPaths = [
+            'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z', 
+            'M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.34 2.88 2.88 0 012.9-3.22c.16 0 .32.02.48.06V10.4a6.34 6.34 0 00-3.38-.96 6.32 6.32 0 00-6.32 6.32 6.32 6.32 0 006.32 6.32 6.32 6.32 0 006.32-6.32V10.8a8.28 8.28 0 004.1 1.15v-3.4a4.87 4.87 0 01-2-1.86z',
+            'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z'
+        ];
+        
+        for (let i = 0; i < 40; i++) {
+            const icon = document.createElement('div');
+            icon.className = 'absolute text-pink-500/60 opacity-0 tunnel-icon';
+            const size = Math.random() * 20 + 20;
+            
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 300 + 40; 
+            const x = Math.cos(angle) * distance;
+            const y = Math.sin(angle) * distance;
+            
+            icon.dataset.x = x;
+            icon.dataset.y = y;
+            icon.style.transform = `translate(${x}px, ${y}px) scale(0)`;
+            icon.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="${iconPaths[i % 3]}"/></svg>`;
+            tunnelIconsContainer.appendChild(icon);
+        }
+
+        let tunnelTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#tunnel-section",
+                start: "top top",
+                end: "+=1500",
+                scrub: 1,
+                pin: true
+            }
+        });
+
+        tunnelTl.to("#tunnel-text", { opacity: 1, scale: 1, ease: "power2.out", duration: 2 }, 0)
+                .to(".tunnel-icon", {
+                    opacity: 1,
+                    scale: "random(2, 6)",
+                    x: (i, target) => parseFloat(target.dataset.x) * 4,
+                    y: (i, target) => parseFloat(target.dataset.y) * 4,
+                    ease: "power1.in",
+                    stagger: { amount: 2, from: "center" },
+                    duration: 3
+                }, 0)
+                .to(".tunnel-icon", { opacity: 0, duration: 1, stagger: { amount: 2, from: "center" } }, 1.5)
+                .to("#center-star", { scale: 15, opacity: 0, duration: 2, ease: "power2.in" }, 2);
+
+        // Small Globe Stats Animation
+        let statsTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#stats-section",
+                start: "top center", // Animate as section enters view
+                end: "center center", 
+                scrub: 1
+            }
+        });
+
+        // Bring the globe back up and scale it down to a small size
+        statsTl.to(globeGroup.position, { y: 0, ease: "power2.inOut" }, 0)
+               .to(linesGroup.position, { y: 0, ease: "power2.inOut" }, 0)
+               .to(globeGroup.scale, { x: 0.6, y: 0.6, z: 0.6, ease: "power2.inOut" }, 0)
+               .to(linesGroup.scale, { x: 0.6, y: 0.6, z: 0.6, ease: "power2.inOut" }, 0)
+               .to("#stats-text", { opacity: 1, y: -20, ease: "power1.out" }, 0.5);
+
+    </script>
+</body>
+</html>

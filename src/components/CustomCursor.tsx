@@ -95,12 +95,11 @@ export default function CustomCursor() {
       >
         <div className="w-1.5 h-1.5 rounded-full bg-text-100" />
       </div>
-
-      <style jsx global>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @media (pointer: fine) {
           * { cursor: none !important; }
         }
-      `}</style>
+      `}} />
     </>
   );
 }
