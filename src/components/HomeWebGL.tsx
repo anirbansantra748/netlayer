@@ -9,7 +9,6 @@ gsap.registerPlugin(ScrollTrigger);
 export default function HomeWebGL() {
     const containerBgRef = useRef<HTMLDivElement>(null);
     const containerFgRef = useRef<HTMLDivElement>(null);
-    const initializedRef = useRef(false);
 
     useEffect(() => {
         if (!containerBgRef.current || !containerFgRef.current) return;
