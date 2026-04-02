@@ -1,4 +1,4 @@
-import{n as e,s as t,t as n}from"./jsx-runtime-DTJ6URaS.js";import{a as r,i,n as a,r as o,t as s}from"./PageHero-CcyhmX8m.js";import{t as c}from"./CTABanner-usxUG56B.js";var l=t(e()),u=n(),d=[{method:`GET`,path:`/v1/circuits`,desc:`List all circuits associated with your account.`,request:`GET /v1/circuits?status=active&page=1
+import{n as e,s as t,t as n}from"./jsx-runtime-DTJ6URaS.js";import{a as r,i,n as a,r as o,t as s}from"./PageHero-CwccQaTg.js";import{t as c}from"./CTABanner-DIOqg31f.js";var l=t(e()),u=n(),d=[{method:`GET`,path:`/v1/circuits`,desc:`List all circuits associated with your account.`,request:`GET /v1/circuits?status=active&page=1
 Host: api.netlayer.in
 Authorization: Bearer nl_live_xxxxx`,response:`{
   "data": [

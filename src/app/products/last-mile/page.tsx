@@ -1,16 +1,22 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState, useLayoutEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PageShell from "@/components/PageShell";
 import PageHero from "@/components/PageHero";
 import CTABanner from "@/components/CTABanner";
 
+// Register GSAP plugins
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 /* ─── Media Type Selector with Tab Content ─── */
 function MediaSelector() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const media = [
     {
@@ -31,9 +37,7 @@ function MediaSelector() {
           <rect x="10" y="20" width="60" height="40" rx="4" fill="none" stroke="currentColor" strokeWidth="1" className="text-txt-dim" />
           <text x="40" y="44" textAnchor="middle" className="fill-txt-dim text-[8px] font-mono">Building</text>
           {/* Fiber line */}
-          <line x1="70" y1="40" x2="280" y2="40" stroke="currentColor" strokeWidth="2" className="text-accent-blue">
-            <animate attributeName="stroke-dasharray" values="0,400;400,0" dur="2s" fill="freeze" />
-          </line>
+          <line className="fiber-line text-accent-blue" x1="70" y1="40" x2="280" y2="40" stroke="currentColor" strokeWidth="2" strokeDasharray="210" strokeDashoffset="210" />
           <line x1="85" y1="45" x2="265" y2="45" stroke="currentColor" strokeWidth="1" className="text-accent-blue/30" strokeDasharray="3 3" />
           <text x="175" y="60" textAnchor="middle" className="fill-accent-blue text-[7px] font-mono">SINGLE-MODE FIBER</text>
           <rect x="280" y="15" width="80" height="50" rx="4" fill="none" stroke="currentColor" strokeWidth="1" className="text-accent-blue" />
@@ -63,9 +67,7 @@ function MediaSelector() {
           <line x1="40" y1="25" x2="40" y2="12" stroke="currentColor" strokeWidth="1" className="text-txt-dim" />
           <circle cx="40" cy="10" r="3" fill="none" stroke="currentColor" strokeWidth="1" className="text-accent-cyan" />
           {/* Wireless signal */}
-          <path d="M80,20 Q200,-10 320,20" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent-cyan" strokeDasharray="4 3">
-            <animate attributeName="stroke-dashoffset" values="0;-14" dur="1s" repeatCount="indefinite" />
-          </path>
+          <path className="wireless-signal text-accent-cyan" d="M80,20 Q200,-10 320,20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" />
           <text x="200" y="10" textAnchor="middle" className="fill-accent-cyan text-[7px] font-mono">POINT-TO-POINT</text>
           <rect x="300" y="25" width="60" height="40" rx="4" fill="none" stroke="currentColor" strokeWidth="1" className="text-accent-cyan" />
           <text x="330" y="42" textAnchor="middle" className="fill-accent-cyan text-[7px] font-mono">Netlayer</text>
@@ -95,9 +97,7 @@ function MediaSelector() {
           <text x="40" y="75" textAnchor="middle" className="fill-txt-dim text-[7px] font-mono">Site Tower</text>
           <circle cx="40" cy="13" r="4" fill="none" stroke="currentColor" strokeWidth="1" className="text-status-warn" />
           {/* Microwave beam */}
-          <line x1="55" y1="15" x2="315" y2="15" stroke="currentColor" strokeWidth="2" className="text-status-warn">
-            <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
-          </line>
+          <line className="microwave-beam text-status-warn" x1="55" y1="15" x2="315" y2="15" stroke="currentColor" strokeWidth="2" opacity="0.4" />
           <text x="185" y="30" textAnchor="middle" className="fill-status-warn text-[7px] font-mono">LICENSED MICROWAVE</text>
           <polygon points="320,65 330,15 340,65" fill="none" stroke="currentColor" strokeWidth="1" className="text-status-warn" />
           <text x="330" y="75" textAnchor="middle" className="fill-status-warn text-[7px] font-mono">Netlayer</text>
@@ -107,42 +107,80 @@ function MediaSelector() {
     },
   ];
 
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Entrance header
+      gsap.from(".media-header", {
+        y: 25,
+        opacity: 0,
+        duration: 0.7,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        },
+      });
+
+      // Tab headers
+      gsap.from(".media-tab", {
+        y: 15,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 75%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Animate content on tab change
+  useLayoutEffect(() => {
+    if (!contentRef.current) return;
+    
+    gsap.fromTo(contentRef.current, 
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }
+    );
+
+    // Specific diagram animations
+    if (active === 0) {
+      gsap.to(".fiber-line", { strokeDashoffset: 0, duration: 2, ease: "none" });
+    } else if (active === 1) {
+      gsap.to(".wireless-signal", { strokeDashoffset: -14, duration: 1, repeat: -1, ease: "none" });
+    } else if (active === 2) {
+      gsap.to(".microwave-beam", { opacity: 1, duration: 1, repeat: -1, yoyo: true, ease: "power1.inOut" });
+    }
+  }, [active]);
+
   return (
-    <section className="py-20 lg:py-28 relative" ref={ref}>
+    <section className="py-20 lg:py-28 relative" ref={sectionRef}>
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-12"
-        >
+        <div className="media-header mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">Media Options</span>
           </div>
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
             Choose your <span className="gradient-text">last mile</span>
           </h2>
-        </motion.div>
+        </div>
 
         {/* Tab Headers */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="grid grid-cols-3 gap-3 mb-0"
-        >
+        <div className="grid grid-cols-3 gap-3 mb-0">
           {media.map((m, i) => (
             <button
               key={m.tab}
               onClick={() => setActive(i)}
-              className={`relative p-5 lg:p-7 rounded-t-card border transition-all duration-300 text-left ${
+              className={`media-tab relative p-5 lg:p-7 rounded-t-card border transition-all duration-300 text-left ${
                 active === i
                   ? "bg-navy/70 border-border-bright border-b-transparent z-10"
                   : "bg-deep/40 border-border-dim hover:border-border-mid"
               }`}
             >
-              <div className={`mb-3 transition-colors ${active === i ? "text-accent-blue" : "text-txt-dim"}`}>
+              <div className={`mb-3 transition-colors ${active === i ? "text-brand-pink" : "text-txt-dim"}`}>
                 {m.icon}
               </div>
               <span className={`font-display font-bold text-lg block ${active === i ? "text-txt-primary" : "text-txt-muted"}`}>
@@ -150,48 +188,39 @@ function MediaSelector() {
               </span>
               <span className="text-[10px] font-mono text-txt-dim uppercase tracking-wider">{m.speed}</span>
               {active === i && (
-                <motion.div
-                  layoutId="activeTab"
-                  className="absolute top-0 left-0 right-0 h-[2px] bg-accent-blue rounded-full"
-                />
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-brand-pink rounded-full" />
               )}
             </button>
           ))}
-        </motion.div>
+        </div>
 
         {/* Tab Content */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="p-8 lg:p-10 bg-navy/70 border border-border-bright border-t-0 rounded-b-card"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-              <div>
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  {[
-                    { label: "Speed", value: media[active].speed },
-                    { label: "Range", value: media[active].range },
-                    { label: "Deploy", value: media[active].deployment },
-                  ].map((s) => (
-                    <div key={s.label} className="p-3 bg-deep/60 border border-border-dim rounded-card text-center">
-                      <span className="block text-[9px] font-mono text-txt-dim uppercase tracking-wider mb-1">{s.label}</span>
-                      <span className="block font-display font-bold text-sm text-txt-primary">{s.value}</span>
-                    </div>
-                  ))}
-                </div>
-                <h4 className="font-display font-bold text-sm text-txt-primary mb-2">Ideal Use Case</h4>
-                <p className="text-txt-muted text-sm leading-relaxed">{media[active].ideal}</p>
+        <div
+          ref={contentRef}
+          className="p-8 lg:p-10 bg-navy/70 border border-border-bright border-t-0 rounded-b-card"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div>
+              <div className="grid grid-cols-3 gap-4 mb-6">
+                {[
+                  { label: "Speed", value: media[active].speed },
+                  { label: "Range", value: media[active].range },
+                  { label: "Deploy", value: media[active].deployment },
+                ].map((s) => (
+                  <div key={s.label} className="p-3 bg-deep/60 border border-border-dim rounded-card text-center">
+                    <span className="block text-[9px] font-mono text-txt-dim uppercase tracking-wider mb-1">{s.label}</span>
+                    <span className="block font-display font-bold text-sm text-txt-primary">{s.value}</span>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-center p-6 bg-deep/40 border border-border-dim rounded-card">
-                {media[active].diagram}
-              </div>
+              <h4 className="font-display font-bold text-sm text-txt-primary mb-2">Ideal Use Case</h4>
+              <p className="text-txt-muted text-sm leading-relaxed">{media[active].ideal}</p>
             </div>
-          </motion.div>
-        </AnimatePresence>
+            <div className="flex items-center p-6 bg-deep/40 border border-border-dim rounded-card">
+              {media[active].diagram}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -199,8 +228,7 @@ function MediaSelector() {
 
 /* ─── Vertical Deployment Timeline ─── */
 function DeploymentTimeline() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   const steps = [
     {
@@ -241,50 +269,91 @@ function DeploymentTimeline() {
     },
   ];
 
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header entrance
+      gsap.from(".timeline-header", {
+        y: 25,
+        opacity: 0,
+        duration: 0.7,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        },
+      });
+
+      // Vertical line
+      gsap.from(".timeline-line-fill", {
+        height: 0,
+        duration: 1.5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 40%",
+          end: "bottom 30%",
+          scrub: true,
+        },
+      });
+
+      // Step cards
+      gsap.from(".timeline-step", {
+        x: (i) => (i % 2 === 0 ? -40 : 40),
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.2,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 60%",
+        },
+      });
+
+      // Dots pulse
+      gsap.from(".timeline-dot", {
+        scale: 0,
+        opacity: 0,
+        duration: 0.4,
+        stagger: 0.2,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 60%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="py-20 lg:py-32 relative overflow-hidden" ref={ref}>
+    <section className="py-20 lg:py-32 relative overflow-hidden" ref={sectionRef}>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[800px] bg-accent-blue/[0.02] rounded-full blur-[150px]" />
       </div>
       <div className="max-w-4xl mx-auto px-6 lg:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-16"
-        >
+        <div className="timeline-header text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">Deployment</span>
-            <div className="w-8 h-[1px] bg-accent-blue" />
+            <div className="w-8 h-[1px] bg-brand-pink" />
           </div>
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-txt-primary">
             From survey to <span className="gradient-text">go-live</span>
           </h2>
-        </motion.div>
+        </div>
 
         <div className="relative">
           {/* Glowing center line */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px]">
-            <motion.div
-              initial={{ height: 0 }}
-              animate={inView ? { height: "100%" } : {}}
-              transition={{ duration: 1.5, delay: 0.3 }}
-              className="w-full bg-gradient-to-b from-accent-blue via-accent-blue/50 to-accent-blue/10"
-            />
-            <div className="absolute inset-0 w-[6px] -left-[2px] bg-accent-blue/10 blur-sm" />
+          <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-border-dim">
+            <div className="timeline-line-fill w-full bg-gradient-to-b from-brand-pink via-brand-pink/50 to-brand-pink/10 h-0" />
+            <div className="absolute inset-0 w-[6px] -left-[2px] bg-brand-pink/10 blur-sm" />
           </div>
 
           <div className="space-y-12 lg:space-y-16">
             {steps.map((step, i) => {
               const isLeft = i % 2 === 0;
               return (
-                <motion.div
+                <div
                   key={step.title}
-                  initial={{ opacity: 0, x: isLeft ? -40 : 40 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.5, delay: 0.4 + i * 0.12 }}
-                  className={`relative flex items-center gap-6 lg:gap-0 ${isLeft ? "lg:flex-row" : "lg:flex-row-reverse"}`}
+                  className={`timeline-step relative flex items-center gap-6 lg:gap-0 ${isLeft ? "lg:flex-row" : "lg:flex-row-reverse"}`}
                 >
                   {/* Card */}
                   <div className={`flex-1 ${isLeft ? "lg:pr-12 lg:text-right" : "lg:pl-12 lg:text-left"}`}>
@@ -305,13 +374,13 @@ function DeploymentTimeline() {
                   </div>
 
                   {/* Center dot */}
-                  <div className="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full border-2 border-accent-blue bg-void z-10 hidden lg:block">
-                    <div className="absolute inset-0 rounded-full bg-accent-blue/20 animate-ping" />
+                  <div className="timeline-dot absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full border-2 border-brand-pink bg-void z-10 hidden lg:block">
+                    <div className="absolute inset-0 rounded-full bg-brand-pink/20 animate-ping" />
                   </div>
 
                   {/* Spacer for opposite side */}
                   <div className="flex-1 hidden lg:block" />
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -323,20 +392,41 @@ function DeploymentTimeline() {
 
 /* ─── Coverage Map Teaser ─── */
 function CoverageTeaser() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(".coverage-card", {
+        y: 30,
+        opacity: 0,
+        duration: 0.7,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        },
+      });
+
+      gsap.from(".coverage-content", {
+        scale: 0.9,
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.3,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 75%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="py-20 lg:py-28 relative" ref={ref}>
+    <section className="py-20 lg:py-28 relative" ref={sectionRef}>
       <div className="max-w-4xl mx-auto px-6 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="relative p-[1px] rounded-card overflow-hidden"
-        >
+        <div className="coverage-card relative p-[1px] rounded-card overflow-hidden">
           {/* Gradient border */}
-          <div className="absolute inset-0 bg-gradient-to-br from-accent-blue/40 via-accent-cyan/20 to-accent-blue/10 rounded-card" />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-pink/40 via-brand-purple/20 to-brand-pink/10 rounded-card" />
 
           <div className="relative bg-navy/90 backdrop-blur-sm rounded-card p-10 lg:p-14 text-center">
             <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-card">
@@ -346,12 +436,7 @@ function CoverageTeaser() {
               }} />
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={inView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="relative"
-            >
+            <div className="coverage-content relative">
               <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-elevated/60 border border-accent-blue/20 flex items-center justify-center">
                 <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent-blue" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 24s8-5.5 8-12a8 8 0 10-16 0c0 6.5 8 12 8 12z" />
@@ -386,9 +471,9 @@ function CoverageTeaser() {
                   Check Feasibility
                 </a>
               </div>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

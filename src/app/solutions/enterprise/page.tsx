@@ -23,6 +23,7 @@ const pipeline = [
 
 const clientNames = [
   "Tata Group", "Infosys", "Wipro", "HCL Tech", "L&T", "Bajaj Finserv",
+  "Hollywood Studios", "Global Productions", "Netflix India", "Hotstar",
   "Godrej", "Mahindra", "Adani", "Reliance Industries", "HDFC Bank", "ICICI",
   "Kotak", "SBI", "Bharti Airtel", "Tech Mahindra", "Mindtree", "Mphasis",
 ];
@@ -68,10 +69,13 @@ export default function EnterpriseSolutions() {
       />
 
       {/* By the Numbers — asymmetric stat grid */}
-      <section className="section-padding" ref={statsRef}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+      <section className="section-padding relative" ref={statsRef}>
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brand-pink/5 rounded-full blur-[100px]" />
+        </div>
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 relative">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">Performance</span>
           </div>
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary mb-12">
@@ -87,19 +91,8 @@ export default function EnterpriseSolutions() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={statsInView ? { opacity: 1, scale: 1 } : {}}
                   transition={{ duration: 0.6, delay: i * 0.12 }}
-                  className={`relative overflow-hidden rounded-card border border-[var(--border-dim)] bg-navy/60 backdrop-blur-sm ${isLarge ? "lg:col-span-1 p-8 lg:p-10" : "p-6 lg:p-8"}`}
+                  className={`card-item ${isLarge ? "lg:col-span-1 p-8 lg:p-10" : "p-6 lg:p-8"}`}
                 >
-                  {/* Animated background pattern */}
-                  <div className="absolute inset-0 opacity-[0.03]">
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 60 + i * 10, repeat: Infinity, ease: "linear" }}
-                      className="absolute -top-1/2 -left-1/2 w-[200%] h-[200%]"
-                      style={{
-                        backgroundImage: `repeating-linear-gradient(${45 + i * 30}deg, var(--accent-blue) 0px, var(--accent-blue) 1px, transparent 1px, transparent ${20 + i * 5}px)`,
-                      }}
-                    />
-                  </div>
                   <div className="relative">
                     <span className={`font-display font-extrabold text-txt-primary block mb-2 ${isLarge ? "text-4xl lg:text-5xl" : "text-3xl lg:text-4xl"}`}>
                       {s.value}
@@ -136,13 +129,13 @@ export default function EnterpriseSolutions() {
                 initial={{ scaleX: 0 }}
                 animate={pipeInView ? { scaleX: 1 } : {}}
                 transition={{ duration: 1.2, ease: "easeInOut" }}
-                className="h-full bg-gradient-to-r from-accent-blue/20 via-accent-blue/60 to-accent-blue/20 origin-left"
+                className="h-full bg-gradient-to-r from-brand-pink/20 via-brand-pink/60 to-brand-pink/20 origin-left"
               />
               {/* Animated dot traveling the line */}
               <motion.div
                 animate={pipeInView ? { x: ["0%", "100%"] } : {}}
                 transition={{ duration: 3, repeat: Infinity, ease: "linear", delay: 1.5 }}
-                className="absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent-blue shadow-[0_0_8px_var(--accent-blue)]"
+                className="absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-brand-pink shadow-[0_0_8px_var(--brand-pink)]"
               />
             </div>
 
@@ -156,15 +149,15 @@ export default function EnterpriseSolutions() {
               >
                 {/* Diamond shape */}
                 <div className="relative w-16 h-16 mb-4">
-                  <div className="absolute inset-0 rotate-45 rounded-lg border-2 border-accent-blue/40 bg-navy/80 backdrop-blur-sm" />
+                  <div className="absolute inset-0 rotate-45 rounded-lg border-2 border-brand-pink/40 bg-navy/80 backdrop-blur-sm" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="font-mono text-sm font-bold text-accent-blue">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-sm font-bold text-brand-pink">{String(i + 1).padStart(2, "0")}</span>
                   </div>
                   {/* Pulse ring */}
                   <motion.div
                     animate={{ scale: [1, 1.4, 1], opacity: [0.3, 0, 0.3] }}
                     transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
-                    className="absolute inset-0 rotate-45 rounded-lg border border-accent-blue/30"
+                    className="absolute inset-0 rotate-45 rounded-lg border border-brand-pink/30"
                   />
                 </div>
                 <h3 className="font-display font-bold text-sm text-txt-primary mb-1">{step.title}</h3>

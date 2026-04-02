@@ -9,32 +9,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        void: "#010306",
-        deep: "#030810",
-        navy: "#061220",
-        elevated: "#0a1a34",
-        surface: "rgba(8,20,40,0.5)",
+        void: "var(--void)",
+        deep: "var(--deep)",
+        navy: "var(--navy)",
+        elevated: "var(--elevated)",
+        surface: "var(--surface)",
+        brand: {
+          pink: "var(--brand-pink)",
+          purple: "var(--brand-purple)",
+        },
         accent: {
-          blue: "#3888ff",
-          "blue-light": "#5ea3ff",
-          "blue-dark": "#1c60cc",
-          cyan: "#00d4ff",
+          blue: "var(--brand-pink)", // Map blue to pink for the new theme
+          "blue-light": "#ec4899",
+          "blue-dark": "#be185d",
+          cyan: "var(--brand-pink)",
         },
         status: {
-          up: "#00e676",
-          warn: "#ffc040",
-          down: "#ff3860",
+          up: "var(--green)",
+          warn: "var(--amber)",
+          down: "var(--red)",
         },
         txt: {
-          primary: "#f2f6fc",
-          secondary: "#c0d0e8",
-          muted: "#7a92b4",
-          dim: "#4a6488",
+          primary: "var(--text-100)",
+          secondary: "var(--text-300)",
+          muted: "var(--text-400)",
+          dim: "var(--text-400)",
         },
         border: {
-          dim: "rgba(40,100,200,0.05)",
-          mid: "rgba(56,136,255,0.10)",
-          bright: "rgba(56,136,255,0.22)",
+          dim: "var(--border-dim)",
+          mid: "var(--border-mid)",
+          bright: "var(--border-bright)",
         },
       },
       fontFamily: {

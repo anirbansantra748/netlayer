@@ -412,11 +412,60 @@ export default function HomeWebGL() {
             <nav className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 glass-nav rounded-full px-8 py-3 w-[max-content]">
                 <ul className="flex items-center space-x-6 text-sm font-semibold">
                     <li className="font-extrabold mr-4"><Link to="/">NETLAYER</Link></li>
-                    <li><Link to="/products" className="hover:opacity-70 transition">Products</Link></li>
-                    <li><Link to="/solutions" className="hover:opacity-70 transition">Solutions</Link></li>
-                    <li><Link to="/platform" className="hover:opacity-70 transition">Platform</Link></li>
-                    <li><Link to="/network" className="hover:opacity-70 transition">Network</Link></li>
-                    <li><Link to="/company" className="hover:opacity-70 transition">Company</Link></li>
+                    <li className="relative group">
+                        <span className="hover:opacity-70 transition cursor-pointer py-2">Products</span>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-60 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                            <ul className="flex flex-col space-y-1">
+                                <li><Link to="/products/internet-leased-line" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Internet Leased Line</Link></li>
+                                <li><Link to="/products/mpls-vpn" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">MPLS VPN</Link></li>
+                                <li><Link to="/products/sd-wan" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">SD-WAN</Link></li>
+                                <li><Link to="/products/managed-security" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Managed Security</Link></li>
+                                <li><Link to="/products/cloud-connect" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Cloud Connect</Link></li>
+                                <li><Link to="/products/dedicated-internet" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Dedicated Internet</Link></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li className="relative group">
+                        <span className="hover:opacity-70 transition cursor-pointer py-2">Solutions</span>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-52 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                            <ul className="flex flex-col space-y-1">
+                                <li><Link to="/solutions/enterprise" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Enterprise</Link></li>
+                                <li><Link to="/solutions/sme" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">SME & Startups</Link></li>
+                                <li><Link to="/solutions/government" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Government</Link></li>
+                                <li><Link to="/solutions/healthcare" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Healthcare</Link></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li className="relative group">
+                        <span className="hover:opacity-70 transition cursor-pointer py-2">Platform</span>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-52 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                            <ul className="flex flex-col space-y-1">
+                                <li><Link to="/platform/customer-portal" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Customer Portal</Link></li>
+                                <li><Link to="/platform/network-status" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Network Status</Link></li>
+                                <li><Link to="/platform/api-docs" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">API Docs</Link></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li className="relative group">
+                        <span className="hover:opacity-70 transition cursor-pointer py-2">Network</span>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-48 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                            <ul className="flex flex-col space-y-1">
+                                <li><Link to="/network/network-map" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Network Map</Link></li>
+                                <li><Link to="/network/pop-list" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">PoP List</Link></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li className="relative group">
+                        <span className="hover:opacity-70 transition cursor-pointer py-2">Company</span>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-48 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                            <ul className="flex flex-col space-y-1">
+                                <li><Link to="/company/about" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">About Us</Link></li>
+                                <li><Link to="/company/careers" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Careers</Link></li>
+                                <li><Link to="/company/partners" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">Partners</Link></li>
+                                <li><Link to="/resources/news" className="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white font-medium">News</Link></li>
+                            </ul>
+                        </div>
+                    </li>
                     <li><Link to="/contact" className="hover:opacity-70 transition p-2 bg-black text-white rounded">Request Feasibility</Link></li>
                 </ul>
             </nav>

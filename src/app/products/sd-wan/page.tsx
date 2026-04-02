@@ -1,11 +1,16 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PageShell from "@/components/PageShell";
 import PageHero from "@/components/PageHero";
 import FeatureGrid from "@/components/FeatureGrid";
 import CTABanner from "@/components/CTABanner";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const features = [
   {
@@ -84,8 +89,7 @@ const features = [
 ];
 
 function HowItWorks() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   const steps = [
     { num: "01", title: "Assess", desc: "We audit your current WAN, map applications and define SLA targets." },
@@ -94,47 +98,91 @@ function HowItWorks() {
     { num: "04", title: "Optimise", desc: "AI-driven analytics continuously re-route traffic for peak performance." },
   ];
 
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header Animation
+      gsap.from(".hiw-header", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+        },
+      });
+
+      // Horizontal Timeline Line
+      gsap.fromTo(
+        ".timeline-line",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 1.5,
+          ease: "power1.inOut",
+          scrollTrigger: {
+            trigger: ".hiw-grid",
+            start: "top 70%",
+          },
+        }
+      );
+
+      // Step Cards Stagger
+      gsap.from(".step-card", {
+        y: 40,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.2,
+        ease: "back.out(1.2)",
+        scrollTrigger: {
+          trigger: ".hiw-grid",
+          start: "top 70%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="section-padding relative" ref={ref}>
+    <section className="py-20 lg:py-32 relative" ref={sectionRef}>
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-0 w-[600px] h-[400px] bg-accent-cyan/[0.02] rounded-full blur-[120px]" />
+        <div className="absolute top-1/3 left-0 w-[600px] h-[400px] bg-brand-pink/5 rounded-full blur-[120px]" />
       </div>
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-14"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+        <div className="mb-14">
+          <div className="hiw-header flex items-center gap-3 mb-4">
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">
               How It Works
             </span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
+          <h2 className="hiw-header font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
             From legacy WAN to <span className="gradient-text">software-defined</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="hiw-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
           {steps.map((step, i) => (
-            <motion.div
+            <div
               key={step.num}
-              initial={{ opacity: 0, y: 25 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-              className="relative"
+              className="step-card relative hover:-translate-y-2 transition-transform duration-300"
             >
               {i < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-8 right-0 w-full h-[1px] bg-gradient-to-r from-border-mid to-transparent translate-x-1/2" />
+                <div className="hidden lg:block absolute top-[60px] left-1/2 w-full h-[2px] z-0 px-8">
+                  <div className="w-full h-full bg-border-mid rounded-full overflow-hidden">
+                    <div className="timeline-line w-full h-full bg-gradient-to-r from-brand-pink via-accent-blue to-accent-cyan origin-left" />
+                  </div>
+                </div>
               )}
-              <div className="relative p-6 bg-navy/50 border border-border-dim rounded-card hover:border-border-bright transition-all duration-300">
-                <span className="block font-mono text-3xl font-bold text-accent-blue/20 mb-3">{step.num}</span>
-                <h3 className="font-display font-bold text-base text-txt-primary mb-2">{step.title}</h3>
+              
+              <div className="card-item relative z-10 p-6 h-full border border-border-dim bg-navy/80 backdrop-blur-md">
+                <span className="block font-mono text-4xl font-black text-brand-pink/10 mb-4 mix-blend-screen">{step.num}</span>
+                <h3 className="font-display font-bold text-lg text-txt-primary mb-3">{step.title}</h3>
                 <p className="text-txt-muted text-sm leading-relaxed">{step.desc}</p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -143,70 +191,151 @@ function HowItWorks() {
 }
 
 function OverlayDiagram() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header Entrance
+      gsap.from(".overlay-header", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+        },
+      });
+
+      // Entire Box Fade
+      gsap.from(".overlay-box", {
+        scale: 0.95,
+        opacity: 0,
+        duration: 1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".overlay-box",
+          start: "top 75%",
+        },
+      });
+
+      // Orchestrator Ping (Pulse effect instead of just CSS ping)
+      gsap.to(".orchestrator-ping", {
+        scale: 1.5,
+        opacity: 0,
+        duration: 1.5,
+        repeat: -1,
+        ease: "power1.out",
+      });
+
+      // Connecting lines drawing (from orchestrator / links down to nodes)
+      gsap.fromTo(
+        ".ctrl-line",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          duration: 1,
+          stagger: 0.1,
+          ease: "power3.inOut",
+          scrollTrigger: {
+            trigger: ".overlay-box",
+            start: "top 60%",
+          },
+        }
+      );
+
+      // Edge Nodes popping
+      gsap.from(".edge-node", {
+        y: 20,
+        opacity: 0,
+        scale: 0.8,
+        duration: 0.5,
+        stagger: 0.1,
+        ease: "back.out(2)",
+        scrollTrigger: {
+          trigger: ".overlay-box",
+          start: "top 55%",
+        },
+      });
+
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="section-padding" ref={ref}>
+    <section className="py-20 lg:py-32" ref={sectionRef}>
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-12"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+        <div className="mb-12">
+          <div className="overlay-header flex items-center gap-3 mb-4">
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">
               Architecture
             </span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
+          <h2 className="overlay-header font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
             Overlay <span className="gradient-text">architecture</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative p-8 sm:p-12 bg-navy/50 border border-border-dim rounded-card overflow-hidden"
-        >
+        <div className="overlay-box relative p-8 sm:p-12 lg:p-16 bg-navy/40 border-y border-brand-pink/10 overflow-hidden backdrop-blur-sm shadow-[0_0_50px_rgba(217,70,239,0.02)]">
+          <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:30px_30px]" />
+          
           {/* Orchestrator layer */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-3 px-5 py-3 bg-elevated/60 border border-accent-blue/20 rounded-pill">
-              <div className="w-3 h-3 rounded-full bg-accent-blue animate-pulse" />
-              <span className="font-mono text-xs text-accent-blue uppercase tracking-wider">Central Orchestrator</span>
+          <div className="relative text-center mb-16 z-10">
+            <div className="inline-flex items-center gap-3 px-6 py-4 bg-elevated/80 border border-brand-pink/30 rounded-card shadow-[0_0_20px_rgba(217,70,239,0.1)]">
+              <div className="relative w-3 h-3">
+                <div className="absolute inset-0 rounded-full bg-brand-pink" />
+                <div className="orchestrator-ping absolute inset-0 rounded-full bg-brand-pink" />
+              </div>
+              <span className="font-mono text-sm font-bold text-txt-primary uppercase tracking-wider">
+                Central Orchestrator
+              </span>
             </div>
+            {/* Control plane line dropping down to transport layer */}
+            <div className="ctrl-line outline-none border-none origin-top mx-auto w-[2px] h-10 mt-2 bg-gradient-to-b from-brand-pink/30 to-brand-pink/5" />
           </div>
 
-          {/* Connection lines */}
-          <div className="relative flex items-center justify-center mb-10">
-            <div className="absolute w-[80%] h-[1px] bg-gradient-to-r from-transparent via-blue-400/20 to-transparent" />
-            <div className="flex gap-4">
+          {/* Connection layer */}
+          <div className="relative flex items-center justify-center mb-16 z-10">
+            <div className="absolute w-[80%] h-[1px] bg-gradient-to-r from-transparent via-brand-pink/20 to-transparent" />
+            <div className="flex gap-4 sm:gap-8">
               {["MPLS", "Broadband", "LTE/5G"].map((label) => (
-                <span key={label} className="relative z-10 px-3 py-1.5 bg-deep border border-border-mid rounded-pill text-[10px] font-mono text-txt-muted uppercase">
-                  {label}
-                </span>
+                <div key={label} className="relative group">
+                  <div className="absolute inset-0 bg-brand-pink/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span className="relative z-10 px-4 py-2 bg-navy border border-brand-pink/30 rounded-full text-xs font-mono font-bold text-txt-primary uppercase shadow-md">
+                    {label}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
+          
+          {/* Lines down to edges */}
+          <div className="relative z-0 h-10 -mt-16 mb-6 flex justify-around px-8 sm:px-16 pointer-events-none">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="ctrl-line w-[1px] h-full bg-gradient-to-b from-brand-pink/10 to-transparent origin-top" />
+            ))}
+          </div>
 
           {/* Edge layer */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
             {["HQ", "Branch A", "Branch B", "Cloud"].map((site) => (
-              <div key={site} className="flex flex-col items-center gap-2 p-4 bg-deep/60 border border-border-dim rounded-card">
-                <div className="w-10 h-10 rounded-full bg-elevated border border-border-mid flex items-center justify-center">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-txt-muted">
+              <div key={site} className="edge-node flex flex-col items-center gap-4 p-5 sm:p-6 bg-deep/80 border border-border-dim rounded-card hover:border-accent-cyan/50 hover:bg-elevated/40 transition-all cursor-crosshair group relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-accent-blue/0 via-accent-cyan/50 to-accent-blue/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="w-12 h-12 rounded-full bg-navy border border-brand-pink/20 flex items-center justify-center shadow-inner group-hover:border-accent-cyan group-hover:shadow-[0_0_15px_rgba(0,212,255,0.2)] transition-all">
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-txt-muted group-hover:text-accent-cyan transition-colors">
                     <rect x="2" y="4" width="12" height="8" rx="1" />
                     <path d="M5 8h6" />
                   </svg>
                 </div>
-                <span className="text-[10px] font-mono text-txt-dim uppercase">{site}</span>
+                <span className="text-xs font-mono font-semibold text-txt-primary uppercase tracking-wide group-hover:text-accent-cyan transition-colors">{site}</span>
+                <span className="text-[9px] font-mono text-txt-dim uppercase px-2 py-0.5 border border-border-dim rounded bg-navy/50">Edge Node</span>
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -223,7 +352,9 @@ export default function SdWanPage() {
         badge="Software-Defined"
       />
 
-      <section className="section-padding">
+      <section className="py-20 lg:py-32 relative overflow-hidden">
+        {/* Ambient Glow */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-pink/5 rounded-full blur-[150px] -z-10" />
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
           <FeatureGrid features={features} columns={3} />
         </div>

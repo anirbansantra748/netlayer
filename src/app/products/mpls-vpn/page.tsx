@@ -1,11 +1,16 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PageShell from "@/components/PageShell";
 import PageHero from "@/components/PageHero";
 import FeatureGrid from "@/components/FeatureGrid";
 import CTABanner from "@/components/CTABanner";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const features = [
   {
@@ -85,93 +90,204 @@ const features = [
 ];
 
 function TopologyDiagram() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header Animation
+      gsap.from(".topo-header", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+        },
+      });
+
+      // Cards Entrance
+      gsap.from(".topo-card", {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".topo-grid",
+          start: "top 75%",
+        },
+      });
+
+      // Hub & Spoke Animation
+      // Target SVG lines
+      gsap.fromTo(
+        ".hub-line",
+        { opacity: 0, strokeDashoffset: 100 },
+        {
+          opacity: 1,
+          strokeDashoffset: 0,
+          duration: 1.5,
+          stagger: 0.2,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: ".topo-grid",
+            start: "top 60%",
+          },
+        }
+      );
+      
+      // Target Hub and Nodes
+      gsap.from(".hub-node", {
+        scale: 0,
+        opacity: 0,
+        duration: 0.5,
+        ease: "back.out(1.5)",
+        scrollTrigger: {
+          trigger: ".topo-grid",
+          start: "top 60%",
+        },
+      });
+      gsap.from(".spoke-node", {
+        scale: 0,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.2, // sync with lines roughly
+        ease: "back.out(2)",
+        scrollTrigger: {
+          trigger: ".topo-grid",
+          start: "top 60%",
+        },
+      });
+
+      // Full Mesh Animation
+      gsap.fromTo(
+        ".mesh-line",
+        { opacity: 0 },
+        {
+          opacity: 0.4,
+          duration: 1,
+          stagger: 0.05,
+          scrollTrigger: {
+            trigger: ".mesh-card",
+            start: "top 60%",
+          },
+        }
+      );
+      gsap.from(".mesh-node", {
+        scale: 0,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.1,
+        ease: "back.out(2)",
+        scrollTrigger: {
+          trigger: ".mesh-card",
+          start: "top 60%",
+        },
+      });
+
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="section-padding relative" ref={ref}>
+    <section className="py-20 lg:py-32 relative" ref={sectionRef}>
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-accent-blue/[0.02] rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-brand-pink/5 rounded-full blur-[120px]" />
       </div>
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-12"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-accent-blue" />
+        <div className="mb-16">
+          <div className="topo-header flex items-center gap-3 mb-4">
+            <div className="w-8 h-[1px] bg-brand-pink" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">
               Network Topology
             </span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
+          <h2 className="topo-header font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-txt-primary">
             Flexible <span className="gradient-text">topologies</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="topo-grid grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Hub & Spoke */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="relative p-8 bg-navy/50 border border-border-dim rounded-card overflow-hidden group hover:border-border-bright transition-all duration-300"
-          >
-            <h3 className="font-display font-bold text-lg text-txt-primary mb-2">Hub &amp; Spoke</h3>
-            <p className="text-txt-muted text-sm mb-8">Central hub connects to all branch offices. Cost-effective for centralised architectures.</p>
-            <div className="relative h-56 flex items-center justify-center">
+          <div className="topo-card card-item !p-8 overflow-hidden group hover:border-border-bright transition-all duration-300 relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-accent-blue/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            <h3 className="relative z-10 font-display font-bold text-lg text-txt-primary mb-2">Hub &amp; Spoke</h3>
+            <p className="relative z-10 text-txt-muted text-sm mb-8">Central hub connects to all branch offices. Cost-effective for centralised architectures.</p>
+            
+            <div className="relative h-64 flex items-center justify-center">
               {/* Hub */}
-              <div className="absolute w-16 h-16 rounded-full bg-accent-blue/10 border-2 border-accent-blue flex items-center justify-center z-10">
-                <span className="text-[10px] font-mono text-accent-blue uppercase">Hub</span>
+              <div className="hub-node absolute w-16 h-16 rounded-full bg-accent-blue/10 border-2 border-accent-blue flex items-center justify-center z-20 shadow-[0_0_20px_rgba(56,136,255,0.2)] shadow-accent-blue/20">
+                <span className="text-[10px] font-mono text-accent-blue uppercase font-bold">Hub</span>
               </div>
-              {/* Spokes */}
-              {[
-                { x: -90, y: -70, label: "BR-1" },
-                { x: 90, y: -70, label: "BR-2" },
-                { x: -110, y: 30, label: "BR-3" },
-                { x: 110, y: 30, label: "BR-4" },
-                { x: 0, y: 90, label: "DC" },
-              ].map((node) => (
-                <div key={node.label}>
-                  <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="-140 -100 280 200">
-                    <line
-                      x1="0" y1="0" x2={node.x} y2={node.y}
-                      stroke="rgba(56,136,255,0.2)" strokeWidth="1" strokeDasharray="4 4"
-                    />
-                  </svg>
+              {/* Spokes Container */}
+              <div className="absolute inset-0">
+                {/* SVG Lines */}
+                <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="-140 -100 280 200">
+                  {[
+                    { x: -90, y: -70 },
+                    { x: 90, y: -70 },
+                    { x: -110, y: 30 },
+                    { x: 110, y: 30 },
+                    { x: 0, y: 90 },
+                  ].map((node, i) => {
+                    // Length rough calc for dash array
+                    const len = Math.sqrt(node.x * node.x + node.y * node.y);
+                    return (
+                      <line
+                        key={i}
+                        className="hub-line"
+                        x1="0" y1="0" x2={node.x} y2={node.y}
+                        stroke="#3888ff" 
+                        strokeWidth="1.5"
+                        strokeDasharray={len}
+                        strokeDashoffset={len}
+                      />
+                    );
+                  })}
+                </svg>
+                
+                {/* Spoke Nodes */}
+                {[
+                  { x: -90, y: -70, label: "BR-1" },
+                  { x: 90, y: -70, label: "BR-2" },
+                  { x: -110, y: 30, label: "BR-3" },
+                  { x: 110, y: 30, label: "BR-4" },
+                  { x: 0, y: 90, label: "DC" },
+                ].map((node) => (
                   <div
-                    className="absolute w-10 h-10 rounded-full bg-elevated border border-border-mid flex items-center justify-center"
+                    key={node.label}
+                    className="spoke-node absolute w-10 h-10 rounded-full bg-navy border border-border-bright flex items-center justify-center z-10 shadow-lg"
                     style={{
                       left: `calc(50% + ${node.x}px - 20px)`,
                       top: `calc(50% + ${node.y}px - 20px)`,
                     }}
                   >
-                    <span className="text-[8px] font-mono text-txt-muted">{node.label}</span>
+                    <span className="text-[9px] font-mono text-txt-muted">{node.label}</span>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Full Mesh */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative p-8 bg-navy/50 border border-border-dim rounded-card overflow-hidden group hover:border-border-bright transition-all duration-300"
-          >
-            <h3 className="font-display font-bold text-lg text-txt-primary mb-2">Full Mesh</h3>
-            <p className="text-txt-muted text-sm mb-8">Every site connects to every other site. Maximum redundancy and lowest inter-site latency.</p>
-            <div className="relative h-56 flex items-center justify-center">
+          <div className="topo-card mesh-card card-item !p-8 overflow-hidden group hover:border-border-bright transition-all duration-300 relative">
+            <div className="absolute inset-0 bg-gradient-to-bl from-accent-cyan/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            <h3 className="relative z-10 font-display font-bold text-lg text-txt-primary mb-2">Full Mesh</h3>
+            <p className="relative z-10 text-txt-muted text-sm mb-8">Every site connects to every other site. Maximum redundancy and lowest inter-site latency.</p>
+            
+            <div className="relative h-64 flex items-center justify-center">
               {(() => {
                 const nodes = [
                   { x: 0, y: -80, label: "DC-1" },
-                  { x: 85, y: -25, label: "DC-2" },
-                  { x: 52, y: 65, label: "BR-1" },
-                  { x: -52, y: 65, label: "BR-2" },
-                  { x: -85, y: -25, label: "BR-3" },
+                  { x: 95, y: -25, label: "DC-2" },
+                  { x: 60, y: 75, label: "BR-1" },
+                  { x: -60, y: 75, label: "BR-2" },
+                  { x: -95, y: -25, label: "BR-3" },
                 ];
                 const lines: React.ReactNode[] = [];
                 for (let a = 0; a < nodes.length; a++) {
@@ -179,9 +295,11 @@ function TopologyDiagram() {
                     lines.push(
                       <line
                         key={`${a}-${b}`}
+                        className="mesh-line opacity-0"
                         x1={nodes[a].x} y1={nodes[a].y}
                         x2={nodes[b].x} y2={nodes[b].y}
-                        stroke="rgba(0,212,255,0.15)" strokeWidth="1" strokeDasharray="4 4"
+                        stroke="#00d4ff" 
+                        strokeWidth="1" 
                       />
                     );
                   }
@@ -194,20 +312,20 @@ function TopologyDiagram() {
                     {nodes.map((node) => (
                       <div
                         key={node.label}
-                        className="absolute w-11 h-11 rounded-full bg-elevated border border-accent-cyan/30 flex items-center justify-center"
+                        className="mesh-node absolute w-12 h-12 rounded-full bg-navy border-2 border-accent-cyan/40 flex items-center justify-center z-10 shadow-[0_0_15px_rgba(0,212,255,0.15)] group-hover:border-accent-cyan/80 transition-colors duration-300"
                         style={{
-                          left: `calc(50% + ${node.x}px - 22px)`,
-                          top: `calc(50% + ${node.y}px - 22px)`,
+                          left: `calc(50% + ${node.x}px - 24px)`,
+                          top: `calc(50% + ${node.y}px - 24px)`,
                         }}
                       >
-                        <span className="text-[8px] font-mono text-accent-cyan">{node.label}</span>
+                        <span className="text-[9px] font-mono font-bold text-accent-cyan">{node.label}</span>
                       </div>
                     ))}
                   </>
                 );
               })()}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
@@ -225,7 +343,7 @@ export default function MplsVpnPage() {
         badge="Private WAN"
       />
 
-      <section className="section-padding">
+      <section className="py-20 lg:py-32 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
           <FeatureGrid features={features} columns={3} />
         </div>

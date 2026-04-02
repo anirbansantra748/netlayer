@@ -1,11 +1,16 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PageShell from "@/components/PageShell";
 import PageHero from "@/components/PageHero";
 import FeatureGrid from "@/components/FeatureGrid";
 import CTABanner from "@/components/CTABanner";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const features = [
   {
@@ -120,36 +125,57 @@ const useCases = [
 ];
 
 function SpecsTable() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header animation
+      gsap.from(".header-element", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+        },
+      });
+
+      // Table rows sequential entrance
+      gsap.from(".table-row", {
+        x: -20,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".table-container",
+          start: "top 80%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="section-padding" ref={ref}>
+    <section className="py-20 lg:py-32" ref={sectionRef}>
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-12"
-        >
-          <div className="flex items-center gap-3 mb-4">
+        <div className="mb-12">
+          <div className="header-element flex items-center gap-3 mb-4">
             <div className="w-8 h-[1px] bg-accent-blue" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">
               Bandwidth Tiers
             </span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
+          <h2 className="header-element font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
             Choose your <span className="gradient-text">capacity</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="overflow-x-auto"
-        >
-          <table className="w-full border-collapse min-w-[600px]">
+        <div className="table-container overflow-x-auto relative">
+          <table className="w-full border-collapse min-w-[600px] relative z-10">
             <thead>
               <tr className="border-b border-border-mid">
                 <th className="text-left py-4 px-4 text-xs font-mono text-txt-dim uppercase tracking-wider">Bandwidth</th>
@@ -159,72 +185,101 @@ function SpecsTable() {
               </tr>
             </thead>
             <tbody>
-              {tiers.map((tier, i) => (
-                <motion.tr
+              {tiers.map((tier) => (
+                <tr
                   key={tier.bandwidth}
-                  initial={{ opacity: 0, x: -15 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.2 + i * 0.06 }}
-                  className="border-b border-border-dim hover:bg-navy/40 transition-colors"
+                  className="table-row border-b border-border-dim hover:bg-navy/40 transition-colors group cursor-default"
                 >
-                  <td className="py-4 px-4 font-mono text-sm text-accent-blue font-semibold">{tier.bandwidth}</td>
-                  <td className="py-4 px-4 font-mono text-sm text-txt-secondary">{tier.upload}</td>
-                  <td className="py-4 px-4">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-pill border border-border-mid bg-elevated/40 text-[10px] font-mono uppercase text-status-up">
+                  <td className="py-5 px-4 font-mono text-sm text-accent-blue font-semibold group-hover:text-accent-cyan transition-colors">{tier.bandwidth}</td>
+                  <td className="py-5 px-4 font-mono text-sm text-txt-secondary">{tier.upload}</td>
+                  <td className="py-5 px-4">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-pill border border-border-mid bg-elevated/40 text-[10px] font-mono uppercase text-status-up shadow-[0_0_10px_rgba(16,185,129,0.1)]">
                       {tier.sla}
                     </span>
                   </td>
-                  <td className="py-4 px-4 text-sm text-txt-muted">{tier.ideal}</td>
-                </motion.tr>
+                  <td className="py-5 px-4 text-sm text-txt-muted">{tier.ideal}</td>
+                </tr>
               ))}
             </tbody>
           </table>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
 
 function UseCases() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header
+      gsap.from(".uc-header", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+        },
+      });
+
+      // Cards
+      gsap.from(".uc-card", {
+        y: 40,
+        opacity: 0,
+        scale: 0.95,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "back.out(1.2)",
+        scrollTrigger: {
+          trigger: ".cards-grid",
+          start: "top 80%",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="section-padding relative" ref={ref}>
+    <section className="py-20 lg:py-32 relative" ref={sectionRef}>
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute bottom-0 left-1/4 w-[600px] h-[400px] bg-accent-blue/[0.02] rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[600px] h-[600px] bg-brand-pink/5 rounded-full blur-[150px]" />
       </div>
+      
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="mb-12"
-        >
-          <div className="flex items-center gap-3 mb-4">
+        <div className="mb-16">
+          <div className="uc-header flex items-center gap-3 mb-4">
             <div className="w-8 h-[1px] bg-accent-blue" />
             <span className="text-xs font-mono text-txt-dim uppercase tracking-[0.3em]">
               Use Cases
             </span>
           </div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-txt-primary">
+          <h2 className="uc-header font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-txt-primary">
             Built for <span className="gradient-text">demanding workloads</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {useCases.map((uc, i) => (
-            <motion.div
+        <div className="cards-grid grid grid-cols-1 md:grid-cols-3 gap-6">
+          {useCases.map((uc) => (
+            <div
               key={uc.title}
-              initial={{ opacity: 0, y: 25 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-              className="relative p-8 bg-navy/50 border border-border-dim rounded-card hover:border-border-bright transition-all duration-300 group"
+              className="uc-card relative p-8 bg-navy/50 border border-border-dim rounded-card hover:border-border-bright hover:-translate-y-1 transition-all duration-300 group"
             >
-              <div className="text-accent-blue mb-5 group-hover:text-accent-cyan transition-colors">{uc.icon}</div>
-              <h3 className="font-display font-bold text-lg text-txt-primary mb-3">{uc.title}</h3>
-              <p className="text-txt-muted text-sm leading-relaxed">{uc.description}</p>
-            </motion.div>
+              <div className="absolute inset-0 bg-gradient-to-b from-brand-pink/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-card" />
+              <div className="relative z-10 text-accent-blue mb-6 group-hover:text-accent-cyan transition-colors group-hover:scale-110 origin-left duration-300">
+                {uc.icon}
+              </div>
+              <h3 className="relative z-10 font-display font-bold text-lg text-txt-primary mb-3">
+                {uc.title}
+              </h3>
+              <p className="relative z-10 text-txt-muted text-sm leading-relaxed">
+                {uc.description}
+              </p>
+            </div>
           ))}
         </div>
       </div>
@@ -243,8 +298,17 @@ export default function InternetLeasedLinePage() {
         badge="Dedicated Circuit"
       />
 
-      <section className="section-padding">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+      <section className="py-20 lg:py-32 relative overflow-hidden">
+        {/* Pink Glow Background */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-pink/5 rounded-full blur-[150px] -z-10 pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+          <div className="mb-16">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-extrabold text-txt-primary mb-6 italic uppercase tracking-tighter">
+              The <span className="gradient-text">Gold Standard</span> in Connectivity
+            </h2>
+            <div className="w-20 h-1 bg-brand-pink rounded-full shadow-[0_0_15px_rgba(217,70,239,0.5)]" />
+          </div>
           <FeatureGrid features={features} columns={3} />
         </div>
       </section>

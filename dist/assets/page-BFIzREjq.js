@@ -1,4 +1,4 @@
-import{n as e,s as t,t as n}from"./jsx-runtime-DTJ6URaS.js";import{i as r,n as i,r as a,t as o}from"./PageHero-CcyhmX8m.js";var s=t(e()),c=n(),l=[{title:`1. Information We Collect`,content:`We collect information you provide directly when you use our services, create an account, or contact us. This includes:
+import{n as e,s as t,t as n}from"./jsx-runtime-DTJ6URaS.js";import{i as r,n as i,r as a,t as o}from"./PageHero-CwccQaTg.js";var s=t(e()),c=n(),l=[{title:`1. Information We Collect`,content:`We collect information you provide directly when you use our services, create an account, or contact us. This includes:
 
 - Personal identification information (name, email address, phone number, company name)
 - Billing and payment information (processed through secure third-party payment providers)
